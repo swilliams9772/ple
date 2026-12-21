@@ -26,11 +26,15 @@ Run on commit 1624826 plus these docs uncommitted, 2026-12-20:
 No test fails. These tests check reliability and correctness of tools, not
 engineering task performance.
 
+## Reference baseline
+
+The Pi on Claude Opus 5.5 template's committed `artifacts/manifest.json` records a mean dev reward of 0.4912 over 29 tasks (4 zeros). That is the organizers' run, not ours, and the bar to beat on dev.
+
 ## Blockers
 
 1. **No model access.** There are no `MODEL_PROXY_URL`/`MODEL_PROXY_KEY` and no judge here, and spending needs approval. This blocks every dev-set measurement, all ablations, both data figures, and `artifacts/`.
 2. **No Hugging Face access** to the gated dev dataset (`HF_TOKEN`).
-3. The writeup needs a public GitHub repository URL and the final 40-character SHA. This project has no remote repository yet (the Create repo pill in Cursor makes one).
+3. GitHub: the entry is pushed to https://github.com/swilliams9772/ple on branch `cursor/veritas-111a` (public). Its `main` still holds the Pi template; submit from the Veritas branch only, after `artifacts/` exist.
 
 ## Next steps once authorized
 
