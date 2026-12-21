@@ -13,12 +13,17 @@ import zipfile
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 
+
+def _read(path):
+    with open(path, "rb") as f:
+        return f.read()
+
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
 def text(source, max_chars=None):
     """Paragraph and table text in document order; headings marked with #."""
-    data = source if isinstance(source, (bytes, bytearray)) else open(source, "rb").read()
+    data = source if isinstance(source, (bytes, bytearray)) else _read(source)
     z = zipfile.ZipFile(io.BytesIO(data))
     root = ET.fromstring(z.read("word/document.xml"))
     body = root.find(W + "body")
@@ -212,7 +217,7 @@ def write_markdown(md, path, title=None, author="Engineering"):
 
 
 def pptx_text(source):
-    data = source if isinstance(source, (bytes, bytearray)) else open(source, "rb").read()
+    data = source if isinstance(source, (bytes, bytearray)) else _read(source)
     z = zipfile.ZipFile(io.BytesIO(data))
     A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
     slides = sorted((n for n in z.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", n)), key=lambda n: int(re.findall(r"\d+", n)[-1]))

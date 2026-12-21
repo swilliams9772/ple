@@ -14,6 +14,11 @@ import zipfile
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 
+
+def _read(path):
+    with open(path, "rb") as f:
+        return f.read()
+
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 RNS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 PNS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
@@ -99,7 +104,7 @@ def _text(el):
 
 def load(source):
     """Read an .xlsx (path or bytes) into a Book with values and formulas."""
-    data = source if isinstance(source, (bytes, bytearray)) else open(source, "rb").read()
+    data = source if isinstance(source, (bytes, bytearray)) else _read(source)
     z = zipfile.ZipFile(io.BytesIO(data))
     book = Book()
     wb = ET.fromstring(z.read("xl/workbook.xml"))
@@ -1017,7 +1022,7 @@ def _fmt_number(v):
 
 def recalc(path, out=None):
     """Write cached values for every formula. Returns a report dict."""
-    data = open(path, "rb").read()
+    data = _read(path)
     book = load(data)
     results, ev = evaluate_book(book)
     zin = zipfile.ZipFile(io.BytesIO(data))
