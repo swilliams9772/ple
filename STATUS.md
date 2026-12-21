@@ -8,18 +8,19 @@ run has been made, so `artifacts/` does not exist and no score is known.
 - Original Veritas 2.0 preserved at tag `veritas-2.0-original` (1ecbef9); its 24 unit tests pass.
 - Entry restructured to the root layout the kit requires; Apache-2.0 LICENSE; pinned `requirements.txt`.
 - Harness rewrite (`harness.py`, `bridge.py`, `llm.py`, `mcp_client.py`, `prompts.py`, `docs_local.py`).
-- Engineering toolkit `vt/` (stdlib only, Python 3.8+): units, balance checks, LP/MILP/discrete selection, root/system solvers, geometry and clashes, graph routing, xlsx write and recalculation, docx/pptx/pdf writing and reading, IFC parse/check/clash/write, output validation, snapshots, cross-document reconciliation.
+- Engineering toolkit `vt/` (stdlib only, Python 3.8+): DXF read/query/edit/write and e-mail read/write (added 2026-12-21 after a deliverable-format census, D16), units, balance checks, LP/MILP/discrete selection, root/system solvers, geometry and clashes, graph routing, xlsx write and recalculation, docx/pptx/pdf writing and reading, IFC parse/check/clash/write, output validation, snapshots, cross-document reconciliation.
 - Official `kit check --cancel-test` with a deterministic mock model: every live stage passes (submission.yaml, files, build, model, listen, smoke, mcp, cancel). `artifacts` is WARN (none yet).
 
 ## Regression suite (`python tests/run_regression.py`)
 
-Run on commit 1624826 plus these docs uncommitted, 2026-12-20:
+Run 2026-12-21 (ET) on the working tree of the commit that adds DXF/EML support:
 
 | Suite | Tests | Result |
 |---|---|---|
 | vt self-test, Python 3.12.3 | 1 | pass |
 | vt self-test, Python 3.8.20 | 1 | pass |
 | Toolkit randomized/metamorphic, independent references | 28 tests, 10,674 case checks | pass |
+| DXF and e-mail vs independent implementation (ezdxf 1.4.5, dev-only) and analytic sampling | 11 tests | pass |
 | Research tools (ledger, ablation config) | 4 | pass |
 | End-to-end protocol over real TCP (mock model / evaluator / MCP) | 18 | pass |
 

@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-21T05:35:16Z",
-  "commit": "16248268f9d0df855fdb179b4903d8358dbc8198",
+  "date": "2026-12-21T06:02:14Z",
+  "commit": "f6c72da02a12ca48727f51fe9776139308e654fd",
   "dirty": true,
   "python": "3.12.3",
   "suites": [
@@ -28,22 +28,37 @@
       "suite": "toolkit randomized/metamorphic",
       "ok": true,
       "exit": 0,
-      "seconds": 2.6,
+      "seconds": 2.7,
       "tail": [
         "randomized/metamorphic case checks: 10674",
         "",
         "----------------------------------------------------------------------",
-        "Ran 28 tests in 2.504s",
+        "Ran 28 tests in 2.570s",
         "",
         "OK"
       ],
       "tests": 28
     },
     {
+      "suite": "dxf/eml cross-check (ezdxf if installed)",
+      "ok": true,
+      "exit": 0,
+      "seconds": 10.0,
+      "tail": [
+        "Drawing units ($INSUNITS) are not exported for DXF R12.",
+        ".......",
+        "----------------------------------------------------------------------",
+        "Ran 11 tests in 9.733s",
+        "",
+        "OK"
+      ],
+      "tests": 11
+    },
+    {
       "suite": "research tools",
       "ok": true,
       "exit": 0,
-      "seconds": 0.0,
+      "seconds": 0.1,
       "tail": [
         "....",
         "----------------------------------------------------------------------",
@@ -57,12 +72,12 @@
       "suite": "end-to-end protocol (real TCP)",
       "ok": true,
       "exit": 0,
-      "seconds": 50.1,
+      "seconds": 50.7,
       "tail": [
         "ResourceWarning: Enable tracemalloc to get the object allocation traceback",
         ".",
         "----------------------------------------------------------------------",
-        "Ran 18 tests in 50.019s",
+        "Ran 18 tests in 50.606s",
         "",
         "OK"
       ],

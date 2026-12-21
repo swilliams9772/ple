@@ -20,3 +20,9 @@ failures go here too once runs exist (from `research/ledger.jsonl`).
 | F13 | original Veritas 2.0 | `kit check`: files WARN, submission.yaml not at repo root | original layout | addressed by D1 |
 | F14 | original vs new under mock | the mock's scripted policy does not parse the original's JSON-wrapped prompt; it falls back to a slow loop | test double is tailored to the new prompt format; in the kit run the original then sent `done` after 0 protocol requests (smoke FAIL, `research/kit_check_original_mock_model.log`) | **not a harness verdict**; the comparison needs a real model |
 | F15 | kit check, artifacts stage | `[WARN] artifacts: no artifacts/ yet` | needs an official dev run with the real model | **open blocker** (needs authorization + credentials) |
+| F16 | vt.dxf extents | rotated block inserts over-estimated (4.46 units on one case) | block bounding-box corners were transformed instead of the geometry | fixed: geometry transformed through nested inserts; exact for circles/arcs under any affine transform |
+| F17 | vt.dxf extents | arcs spanning past 360 deg missed extreme points | candidate angles did not cover the whole sweep | fixed; 3,000 random affine arcs agree with 20k-point sampling to 5e-8 x radius |
+| F18 | vt.dxf check | `$HANDSEED` reported below the largest handle | the header's own `$HANDSEED` value (group 5) was counted as a handle | fixed |
+| F19 | DXF cross-check reference | ezdxf bounding boxes for ARC/ELLIPSE exceed the true curve (e.g. 159.02005 vs exact 159.01983) | ezdxf's bbox approximates curves | not ours; reference uses ezdxf's dense vertices / analytic sampling for curves |
+| F20 | vt.dxf dimensions | dimension value empty for ezdxf R2018 files | group 42 (measurement) not written | fixed: rendered block text, else value from definition points; 101 random dims match ezdxf's get_measurement() |
+

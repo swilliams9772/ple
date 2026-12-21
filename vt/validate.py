@@ -14,11 +14,13 @@ import re
 import zipfile
 
 try:
-    from . import xlsx as _xlsx, docx as _docx, ifc as _ifc
+    from . import xlsx as _xlsx, docx as _docx, ifc as _ifc, dxf as _dxf, eml as _eml
 except ImportError:  # running as a loose script directory
     import xlsx as _xlsx
     import docx as _docx
     import ifc as _ifc
+    import dxf as _dxf
+    import eml as _eml
 
 ERROR_CODES = ("#REF!", "#DIV/0!", "#NAME?", "#VALUE!", "#N/A", "#NUM!", "#NULL!", "#CIRC!")
 
@@ -295,14 +297,41 @@ def _dispatch(path, data, info, cells, depth=0):
         else:
             info["checks"].append("STEP envelope ok")
     elif ext == ".dxf":
-        if b"SECTION" not in data[:2000] or b"EOF" not in data[-100:]:
-            info["errors"].append("DXF missing SECTION header or EOF")
-        else:
-            info["checks"].append("DXF envelope ok")
+        check_dxf(data, info)
+    elif ext == ".eml":
+        check_eml(data, info)
     elif ext in (".txt", ".md", ".rst", ".html", ".htm", ".tex", ".yaml", ".yml", ".ini", ".cfg", ".toml", ".sh", ".m", ".js", ".ts", ".sql", ".inp", ".dat", ".log", ""):
         check_text(data, info)
     else:
         info["checks"].append("%d bytes (no format-specific check for %s)" % (len(data), ext))
+
+
+def check_dxf(data, info):
+    try:
+        d = _dxf.loads(data)
+    except Exception as e:
+        info["errors"].append("DXF does not parse: %s" % e)
+        return
+    rep = _dxf.check(d)
+    info["errors"] += rep["errors"]
+    info["warnings"] += rep["warnings"]
+    ext = d.extents()
+    info["checks"].append("DXF %s, %d entities, %d layers, units %s%s" % (
+        d.version, len(d.entities), len(d.layers), d.units, ", extents %.4g x %.4g" % (ext[2] - ext[0], ext[3] - ext[1]) if ext else ""))
+    if not d.entities:
+        info["warnings"].append("DXF has no model-space entities")
+
+
+def check_eml(data, info):
+    msg = _eml.parse(data)
+    missing = [h for h in ("From", "To", "Subject") if not msg[h]]
+    if missing:
+        info["warnings"].append("e-mail lacks header(s): " + ", ".join(missing))
+    body = msg.get_body(preferencelist=("plain", "html"))
+    if body is None or not body.get_content().strip():
+        info["errors"].append("e-mail has no text body")
+    else:
+        info["checks"].append("e-mail: %d chars body, %d attachment(s)" % (len(body.get_content()), len(list(msg.iter_attachments()))))
 
 
 def validate(path, cells=None):

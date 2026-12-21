@@ -3,7 +3,7 @@
 
 Library use from your own scripts:
     import sys; sys.path.insert(0, "/tmp/vt")
-    import units, checks, optimize, solve, geometry, graph, xlsx, docx, pdfgen, ifc, reconcile
+    import units, checks, optimize, solve, geometry, graph, xlsx, docx, pdfgen, ifc, dxf, eml, reconcile
 
 Run `python3 /tmp/vt/vt.py help` for commands.
 """
@@ -27,6 +27,8 @@ import ifc  # noqa: E402
 import reconcile  # noqa: E402
 import validate as _validate  # noqa: E402
 import snap  # noqa: E402
+import dxf  # noqa: E402
+import eml  # noqa: E402
 
 HELP = """vt commands (python3 /tmp/vt/vt.py CMD ...):
   calc "EXPR [to UNIT]"             units-aware arithmetic, e.g. calc "12 kip*ft / 2.5 in^3 to psi"
@@ -43,6 +45,14 @@ HELP = """vt commands (python3 /tmp/vt/vt.py CMD ...):
   ifc-check FILE                    integrity report (references, GlobalIds, containment, ...)
   ifc-clash FILE [TOL_M] [TYPES]    bounding-box clashes, TYPES comma-separated (e.g. IFCDUCTSEGMENT,IFCBEAM)
   ifc-psets FILE ID                 property/quantity sets of entity #ID (incl. type psets)
+  dxf-summary FILE [N]              version, units, extents, layers, entity counts, blocks, dimensions, all text
+  dxf-query FILE [TYPE] [LAYER] [TEXT]   entity geometry as JSON (handles, points, lengths, areas, attributes)
+  dxf-check FILE                    structural report (sections, handles, $HANDSEED, undefined blocks/layers)
+  dxf-edit IN OUT SPEC.json         {"layers":{name:color},"add":[entity specs],"set_text":[[old,new]],"delete":[handles]}
+                                    keeps every untouched entity; entity spec e.g. {"type":"LWPOLYLINE","layer":"REV","points":[[x,y],..],"closed":true}
+  dxf-new OUT SPEC.json             {"units":"mm","layers":{name:color},"add":[entity specs]} -> R12 DXF
+  eml-text FILE                     headers, body, attachment list of an e-mail
+  eml-write OUT SPEC.json           {"from","to":[..],"cc":[..],"subject","body","attachments":[paths],"in_reply_to"}
   guid [N | expand G | compress UUID]
   tags FILE...                      equipment/document identifier inventory across files (text/pdf/docx/xlsx)
   reconcile FACTS.json              compare [{key,value,unit,source,revision}] across sources
@@ -54,7 +64,8 @@ HELP = """vt commands (python3 /tmp/vt/vt.py CMD ...):
 Library: units.evaluate/convert, checks.balance/equilibrium2d/conservation/select, optimize.select_shared/linprog/milp/
 golden/nelder_mead, solve.brentq/newton/fsolve/integrate/interp/interp2, geometry.clashes/segment_distance/
 polygon_area/point_in_polygon, graph.dijkstra/astar_grid/mst, xlsx.load/write/recalc/dump, docx.write_markdown/text,
-pdfgen.markdown_to_pdf, ifc.parse/check/Writer/compress_guid, reconcile.compare/inventory/revisions/Ledger."""
+pdfgen.markdown_to_pdf, ifc.parse/check/Writer/compress_guid, dxf.load/new_drawing/check (Drawing.add/set_text/delete/save),
+eml.text/write, reconcile.compare/inventory/revisions/Ledger."""
 
 
 def out(obj):
@@ -76,6 +87,11 @@ def file_text(path):
         return docx.pptx_text(path)
     if ext in (".xlsx", ".xlsm"):
         return xlsx.dump(path, max_rows=100000)
+    if ext == ".dxf":
+        return "\n".join(t[3] for t in dxf.load(path).texts())
+    if ext == ".eml":
+        with open(path, "rb") as f:
+            return eml.text(f.read())
     if ext == ".pdf":
         try:
             import pypdfium2 as pdfium
@@ -113,6 +129,10 @@ def selftest():
     w.element("IFCWALL", "W", s, box=(0, 0, 0, 4, 0.2, 3))
     m = ifc.parse(w.text())
     assert ifc.check(m)["ok"], ifc.check(m)
+    d = dxf.new_drawing("mm", {"REV": 1})
+    d.add([{"type": "LWPOLYLINE", "layer": "REV", "points": [[0, 0], [4, 0], [4, 3]], "closed": True}, {"type": "TEXT", "insert": [0, 5], "height": 2.5, "text": "P-101"}])
+    d2 = dxf.parse(d.text_out())
+    assert dxf.check(d2)["ok"] and abs(d2.entities[0].geometry()["area"] - 6) < 1e-9 and d2.texts()[0][3] == "P-101"
     g1 = ifc.new_guid()
     assert ifc.compress_guid(ifc.expand_guid(g1)) == g1
     print("ok")
@@ -163,6 +183,31 @@ def main(argv):
         eid = int(a[1].lstrip("#"))
         e = m.entities.get(eid)
         out({"entity": repr(e)[:300], "psets": m.psets(eid), "container": m.container(eid), "storey": m.storey_of(eid), "material": m.material(eid), "bbox_m": m.bbox(eid)})
+    elif cmd == "dxf-summary":
+        print(dxf.load(a[0]).summary(int(a[1]) if len(a) > 1 else 60))
+    elif cmd == "dxf-query":
+        d = dxf.load(a[0])
+        ents = d.query(a[1] if len(a) > 1 and a[1] not in ("", "*") else None, a[2] if len(a) > 2 and a[2] not in ("", "*") else None, a[3] if len(a) > 3 else None)
+        out({"count": len(ents), "entities": [e.geometry() for e in ents[:2000]]})
+    elif cmd == "dxf-check":
+        out(dxf.check(dxf.load(a[0])))
+    elif cmd in ("dxf-edit", "dxf-new"):
+        spec = read_json_arg(a[2] if cmd == "dxf-edit" else a[1])
+        d = dxf.load(a[0]) if cmd == "dxf-edit" else dxf.new_drawing(spec.get("units", "mm"))
+        for name, color in (spec.get("layers") or {}).items():
+            d.add_layer(name, color)
+        changed = {"text_replacements": sum(d.set_text(o, n) for o, n in spec.get("set_text", [])),
+                   "deleted": d.delete(spec["delete"]) if spec.get("delete") else 0,
+                   "added": d.add(spec["add"]) if spec.get("add") else 0}
+        rep = d.save(a[1] if cmd == "dxf-edit" else a[0])
+        rep.update(changed, check=dxf.check(dxf.load(rep["path"])))
+        out(rep)
+    elif cmd == "eml-text":
+        with open(a[0], "rb") as f:
+            print(eml.text(f.read()))
+    elif cmd == "eml-write":
+        s = read_json_arg(a[1])
+        out(eml.write(a[0], s["from"], s["to"], s["subject"], s["body"], s.get("cc"), s.get("attachments"), s.get("in_reply_to"), s.get("date")))
     elif cmd == "guid":
         if a and a[0] == "expand":
             out(ifc.expand_guid(a[1]))

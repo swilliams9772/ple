@@ -17,6 +17,8 @@ import zipfile
 
 from vt import docx as vt_docx
 from vt import ifc as vt_ifc
+from vt import dxf as vt_dxf
+from vt import eml as vt_eml
 from vt import xlsx as vt_xlsx
 
 try:
@@ -112,6 +114,10 @@ def to_text(path, data, pages=None):
         if ext == ".ifc":
             model = vt_ifc.parse(data)
             return "[IFC summary]\n%s\n\n[raw STEP text]\n%s" % (vt_ifc.summary(model, 80), data.decode("utf-8", "replace"))
+        if ext == ".dxf":
+            return "[DXF summary]\n%s" % vt_dxf.loads(data).summary(200)
+        if ext == ".eml":
+            return vt_eml.text(data)
         if ext == ".zip" or (data[:4] == b"PK\x03\x04" and ext not in (".jar",)):
             return zip_listing(data)
         if ext in IMAGE_EXT:
@@ -120,6 +126,8 @@ def to_text(path, data, pages=None):
                 im = Image.open(io.BytesIO(data))
                 desc = "%dx%d %s" % (im.size[0], im.size[1], im.mode)
             return "[image %s: %s. Use view_image to look at it]" % (path, desc)
+        if ext == ".msg":
+            return "[Outlook .msg (OLE binary): not parsed; try `strings -n 6` via exec, or ask for .eml]"
         if ext in (".xls", ".doc", ".ppt", ".dwg"):
             return "[legacy binary format %s: convert with exec, e.g. `soffice --headless --convert-to %s` if available, or inspect with strings]" % (ext, {".xls": "xlsx", ".doc": "docx", ".ppt": "pptx"}.get(ext, "pdf"))
     except Exception as e:
@@ -307,6 +315,9 @@ def inspect(path, data, mode="summary", page=None, query=None):
         model = vt_ifc.parse(data)
         rep = vt_ifc.check(model)
         return vt_ifc.summary(model, 200) + "\n\ncheck: " + repr({k: rep[k] for k in ("ok", "errors", "warnings")})
+    if ext == ".dxf":
+        d = vt_dxf.loads(data)
+        return d.summary(200) + "\n\ncheck: " + repr(vt_dxf.check(d))
     if ext == ".zip" or data[:4] == b"PK\x03\x04":
         return zip_listing(data)
     if ext in IMAGE_EXT and Image is not None:

@@ -51,6 +51,7 @@ def main():
         results.append(run("vt selftest (python3.8)", [py38[-1], "vt/vt.py", "selftest"]))
     counts = "/tmp/vt_counts.json"
     results.append(run("toolkit randomized/metamorphic", [py, "-m", "unittest", "test_toolkit_random"], {"VT_COUNTS_OUT": counts}, ROOT / "tests"))
+    results.append(run("dxf/eml cross-check (ezdxf if installed)", [py, "-m", "unittest", "test_dxf_crosscheck"], None, ROOT / "tests"))
     results.append(run("research tools", [py, "-m", "unittest", "test_research_tools"], None, ROOT / "tests"))
     if not a.quick:
         results.append(run("end-to-end protocol (real TCP)", [py, "-m", "unittest", "test_e2e"], None, ROOT / "tests"))

@@ -87,7 +87,7 @@ STRS = {"type": "array", "items": S}
 
 BASE_TOOLS = [
     tool("exec", "Run a bash command in the task container (fresh shell in the workdir). Keep output short; default timeout 120 s, up to the task's exec limit.", {"command": S, "timeout_sec": I}, ["command"]),
-    tool("read_file", "Read a file as text. PDF, DOCX, XLSX, PPTX, IFC and ZIP are converted to text automatically. Use offset/length (characters) to page through; for PDFs you may pass pages like '3-5'.", {"path": S, "offset": I, "length": I, "pages": S}, ["path"]),
+    tool("read_file", "Read a file as text. PDF, DOCX, XLSX, PPTX, IFC, DXF (summary with all text, layers, dimensions), EML and ZIP are converted to text automatically. Use offset/length (characters) to page through; for PDFs you may pass pages like '3-5'.", {"path": S, "offset": I, "length": I, "pages": S}, ["path"]),
     tool("write_file", "Write UTF-8 text to a file (creates folders). append=true adds to the end, for large files in parts.", {"path": S, "content": S, "append": B}, ["path", "content"]),
     tool("edit_file", "Replace an exact text snippet in a UTF-8 file. Fails if `old` is not found or is ambiguous unless replace_all is true.", {"path": S, "old": S, "new": S, "replace_all": B}, ["path", "old", "new"]),
     tool("inspect", "Structure of a document. mode=summary (pages/sheets/sections/entity counts), words (PDF words with positions on `page`, 1-based), find (search `query` in a PDF, returns pages and positions).", {"path": S, "mode": S, "page": I, "query": S}, ["path"]),
