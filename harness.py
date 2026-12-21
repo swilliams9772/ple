@@ -878,7 +878,7 @@ class Agent:
 
     async def wrap_up(self):
         """Ask for a final message without tools when work ended without one."""
-        if self.final_text and len(self.final_text) > 200:
+        if self.final_text.strip():
             return
         if self.b.remaining() < 40 or self.b.cancelled.is_set():
             return

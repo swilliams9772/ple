@@ -220,6 +220,7 @@ class Model:
         self.max_output = int(env.get("VERITAS_MAX_OUTPUT") or 32000)
         self.effort = env.get("VERITAS_EFFORT") or ""
         self.stream = (env.get("VERITAS_STREAM") or "1") != "0"
+        self.retry_scale = float(env.get("VERITAS_RETRY_SCALE") or 1.0)
         self.window = int(env.get("VERITAS_CONTEXT_TOKENS") or WINDOWS[self.family])
         self.dropped = set()
         self.token_param = "max_tokens"
@@ -304,7 +305,7 @@ class Model:
                 self.failures.append(type(e).__name__ + " " + str(e)[:200])
                 if attempt >= len(RETRY_WAITS):
                     raise Transient("model unavailable after retries: " + str(e)[:300]) from None
-                wait = RETRY_WAITS[attempt]
+                wait = RETRY_WAITS[attempt] * self.retry_scale
                 attempt += 1
                 self.retries += 1
                 if deadline - self.clock() < wait + 10:
