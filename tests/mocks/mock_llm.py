@@ -288,6 +288,8 @@ def kit_policy(req, state):
     task = task_text(req)
     made = calls_made(req)
     m_file = re.search(r"file named `([^`]+)`.*?\(`([^`]+)`\)", task, re.S)
+    if not m_file:
+        return slow_policy(5)(req, state)
     path = (m_file.group(2).rstrip("/") + "/" + m_file.group(1)) if m_file else "/tmp/out.txt"
     m_line = re.search(r"single line:\s*\n\s*\n(.+?)\n", task)
     m_tool = re.search(r"MCP server `([^`]+)` has a tool named `([^`]+)`", task)
