@@ -1,0 +1,17 @@
+{
+  "original": {"ref": "veritas-2.0-original", "subdir": "veritas", "note": "Veritas 2.0 as uploaded (its own env block: 5M tokens, audit on, 240 turns)"},
+  "prod": {"ref": "HEAD", "note": "production defaults"},
+  "no_verify": {"ref": "HEAD", "env": {"VERITAS_VERIFY": "0"}, "note": "independent verifier phase off"},
+  "no_toolkit": {"ref": "HEAD", "env": {"VERITAS_TOOLKIT": "0"}, "note": "vt toolkit not uploaded/advertised"},
+  "no_survey": {"ref": "HEAD", "env": {"VERITAS_SURVEY": "0"}, "note": "no automatic workspace survey"},
+  "no_gate": {"ref": "HEAD", "env": {"VERITAS_GATE_NUDGES": "0"}, "note": "completion gate nudges off"},
+  "rounds2": {"ref": "HEAD", "env": {"VERITAS_ROUNDS": "2"}, "note": "two verify/repair rounds"},
+  "compact_early": {"ref": "HEAD", "env": {"VERITAS_COMPACT_AT": "250000", "VERITAS_KEEP_RECENT": "10"}, "note": "context compaction at 250k tokens"},
+  "budget_10m": {"ref": "HEAD", "env": {"VERITAS_TOKEN_BUDGET": "10000000"}, "note": "lower token budget (cost axis)"},
+  "budget_5m": {"ref": "HEAD", "env": {"VERITAS_TOKEN_BUDGET": "5000000", "VERITAS_MAX_TURNS": "240"}, "note": "original-like budget (cost axis)"},
+  "effort_medium": {"ref": "HEAD", "env": {"VERITAS_EFFORT": "medium"}, "note": "reasoning effort medium"},
+  "model_argon": {"ref": "HEAD", "model": "google-cloud/gemini-4-argon", "note": "model family"},
+  "model_flash": {"ref": "HEAD", "model": "google-cloud/gemini-3.8-flash", "note": "cheap model (cost axis)"},
+  "model_opus": {"ref": "HEAD", "model": "google-cloud/claude-opus-5-5", "note": "model family"},
+  "model_gptoss": {"ref": "HEAD", "model": "google-cloud/gpt-oss-120b", "note": "open-weights model"}
+}
