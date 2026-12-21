@@ -1,0 +1,40 @@
+# Status
+
+Last updated 2026-12-20 (ET). **Not competition-ready**: no official dev
+run has been made, so `artifacts/` does not exist and no score is known.
+
+## Done and verified
+
+- Original Veritas 2.0 preserved at tag `veritas-2.0-original` (1ecbef9); its 24 unit tests pass.
+- Entry restructured to the root layout the kit requires; Apache-2.0 LICENSE; pinned `requirements.txt`.
+- Harness rewrite (`harness.py`, `bridge.py`, `llm.py`, `mcp_client.py`, `prompts.py`, `docs_local.py`).
+- Engineering toolkit `vt/` (stdlib only, Python 3.8+): units, balance checks, LP/MILP/discrete selection, root/system solvers, geometry and clashes, graph routing, xlsx write and recalculation, docx/pptx/pdf writing and reading, IFC parse/check/clash/write, output validation, snapshots, cross-document reconciliation.
+- Official `kit check --cancel-test` with a deterministic mock model: every live stage passes (submission.yaml, files, build, model, listen, smoke, mcp, cancel). `artifacts` is WARN (none yet).
+
+## Regression suite (`python tests/run_regression.py`)
+
+Run on commit 1624826 plus these docs uncommitted, 2026-12-20:
+
+| Suite | Tests | Result |
+|---|---|---|
+| vt self-test, Python 3.12.3 | 1 | pass |
+| vt self-test, Python 3.8.20 | 1 | pass |
+| Toolkit randomized/metamorphic, independent references | 28 tests, 10,674 case checks | pass |
+| Research tools (ledger, ablation config) | 4 | pass |
+| End-to-end protocol over real TCP (mock model / evaluator / MCP) | 18 | pass |
+
+No test fails. These tests check reliability and correctness of tools, not
+engineering task performance.
+
+## Blockers
+
+1. **No model access.** There are no `MODEL_PROXY_URL`/`MODEL_PROXY_KEY` and no judge here, and spending needs approval. This blocks every dev-set measurement, all ablations, both data figures, and `artifacts/`.
+2. **No Hugging Face access** to the gated dev dataset (`HF_TOKEN`).
+3. The writeup needs a public GitHub repository URL and the final 40-character SHA. This project has no remote repository yet (the Create repo pill in Cursor makes one).
+
+## Next steps once authorized
+
+1. Put credentials in an env file outside the repo (e.g. `../ple/local.env`).
+2. Pilot `original` vs `prod`, then the ablations in EXPERIMENTS.md.
+3. Freeze the production config, run `eval/run.py` on all 29 tasks with that commit, commit `artifacts/`, run `kit check` and `kit artifacts`.
+4. Fill the writeup's measured sections and the two data figures.

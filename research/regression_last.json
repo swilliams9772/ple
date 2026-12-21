@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-21T05:35:16Z",
+  "commit": "16248268f9d0df855fdb179b4903d8358dbc8198",
+  "dirty": true,
+  "python": "3.12.3",
+  "suites": [
+    {
+      "suite": "vt selftest (3.12.3)",
+      "ok": true,
+      "exit": 0,
+      "seconds": 0.1,
+      "tail": [
+        "ok"
+      ],
+      "tests": 1
+    },
+    {
+      "suite": "vt selftest (python3.8)",
+      "ok": true,
+      "exit": 0,
+      "seconds": 0.1,
+      "tail": [
+        "ok"
+      ],
+      "tests": 1
+    },
+    {
+      "suite": "toolkit randomized/metamorphic",
+      "ok": true,
+      "exit": 0,
+      "seconds": 2.6,
+      "tail": [
+        "randomized/metamorphic case checks: 10674",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 28 tests in 2.504s",
+        "",
+        "OK"
+      ],
+      "tests": 28
+    },
+    {
+      "suite": "research tools",
+      "ok": true,
+      "exit": 0,
+      "seconds": 0.0,
+      "tail": [
+        "....",
+        "----------------------------------------------------------------------",
+        "Ran 4 tests in 0.004s",
+        "",
+        "OK"
+      ],
+      "tests": 4
+    },
+    {
+      "suite": "end-to-end protocol (real TCP)",
+      "ok": true,
+      "exit": 0,
+      "seconds": 50.1,
+      "tail": [
+        "ResourceWarning: Enable tracemalloc to get the object allocation traceback",
+        ".",
+        "----------------------------------------------------------------------",
+        "Ran 18 tests in 50.019s",
+        "",
+        "OK"
+      ],
+      "tests": 18
+    }
+  ],
+  "randomized_case_checks": {
+    "by_area": {
+      "checks": 1500,
+      "geometry.area": 500,
+      "geometry.box": 600,
+      "geometry.clashes": 60,
+      "geometry.pip": 1250,
+      "geometry.segment_distance": 250,
+      "graph.bends": 58,
+      "graph.dijkstra": 200,
+      "graph.grid": 120,
+      "graph.mst": 150,
+      "ifc.bbox": 208,
+      "ifc.clashes": 30,
+      "ifc.guid": 1000,
+      "ifc.units_corruption": 3,
+      "optimize.continuous": 200,
+      "optimize.linprog": 300,
+      "optimize.milp": 150,
+      "optimize.select_shared": 250,
+      "reconcile.compare": 400,
+      "reconcile.rev": 4,
+      "solve.integrate_interp": 400,
+      "solve.roots": 888,
+      "solve.systems": 400,
+      "units.exact": 29,
+      "units.expr": 600,
+      "units.incompatible": 4,
+      "units.roundtrip": 300,
+      "units.temp": 200,
+      "xlsx.formula": 560,
+      "xlsx.openpyxl": 60
+    },
+    "total": 10674
+  },
+  "all_ok": true
+}
