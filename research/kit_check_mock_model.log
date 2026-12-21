@@ -1,10 +1,10 @@
 [PASS] submission.yaml: veritas: google-cloud/gemini-4-neon, egress none
-[PASS] files: 48 files
-[PASS] build: bundle 122 MiB, built in 20 s; image plebench-serve:739f8e51ff3e4e05
+[PASS] files: 52 files
+[PASS] build: bundle 122 MiB, built in 20 s; image plebench-serve:1c1d76c1f337014e
 [PASS] model: Gemini 4 Neon answered in 0.0 s through the egress proxy
 [PASS] listen: websocket accepted 1 s after start
-[PASS] smoke: hello.txt written, done in 2 s with 21 request(s), 6000 in / 600 out tokens; final message 'done\n\nDeliverables written: /app/hello.txt'
-[PASS] mcp: mcp.txt written, done in 3 s with 25 request(s), 7000 in / 700 out tokens; final message 'done\n\nDeliverables written: /app/mcp.txt'
+[PASS] smoke: hello.txt written, done in 3 s with 23 request(s), 6000 in / 600 out tokens; final message 'done\n\nDeliverables written: /app/hello.txt'
+[PASS] mcp: mcp.txt written, done in 3 s with 27 request(s), 7000 in / 700 out tokens; final message 'done\n\nDeliverables written: /app/mcp.txt'
 [PASS] cancel: done within 10 s of the cancel
 [WARN] artifacts: no artifacts/ yet: `uv run python eval/run.py /agent/repos/tmp-326666d8e64528a1` writes it
 
