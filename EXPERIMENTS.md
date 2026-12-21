@@ -51,7 +51,7 @@ reliability behavior, not its engineering score.
 
 | Date (ET) | Commit | What | Result |
 |---|---|---|---|
-| 2026-12-20 | 6504276 | Official `kit check --cancel-test`, model = local mock via `MODEL_PROXY_URL` | submission.yaml, files, build, model, listen, smoke, mcp, cancel: PASS; artifacts: WARN (none yet). Log: `research/kit_check_mock_model.log` |
-| 2026-12-20 | 1ecbef9 (original) | Same kit check on the original layout | files: WARN (submission.yaml below repo root); build, model, listen: PASS; later stages not comparable (F14) |
+| 2026-12-20 | 27f025e | Official `kit check --cancel-test`, model = local mock via `MODEL_PROXY_URL` | submission.yaml, files, build, model, listen, smoke, mcp, cancel: PASS; artifacts: WARN (none yet). Log: `research/kit_check_mock_model.log` |
+| 2026-12-20 | 1ecbef9 (original) | Same kit check on the original layout | files: WARN (submission.yaml below repo root); build, model, listen: PASS; smoke: FAIL (done after 0 requests) under a mock that cannot parse its prompt format, so not comparable (F14). Log: `research/kit_check_original_mock_model.log` |
 | 2026-12-20 | 1ecbef9 (original) | Original's own unit tests | 24/24 pass |
 | 2026-12-20 | see STATUS.md | `tests/run_regression.py` | see STATUS.md |

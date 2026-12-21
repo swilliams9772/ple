@@ -1,6 +1,6 @@
 [PASS] submission.yaml: veritas: google-cloud/gemini-4-neon, egress none
-[PASS] files: 33 files
-[PASS] build: bundle 122 MiB, built in 20 s; image plebench-serve:ff21df6a8f7c05e8
+[PASS] files: 48 files
+[PASS] build: bundle 122 MiB, built in 20 s; image plebench-serve:739f8e51ff3e4e05
 [PASS] model: Gemini 4 Neon answered in 0.0 s through the egress proxy
 [PASS] listen: websocket accepted 1 s after start
 [PASS] smoke: hello.txt written, done in 2 s with 21 request(s), 6000 in / 600 out tokens; final message 'done\n\nDeliverables written: /app/hello.txt'

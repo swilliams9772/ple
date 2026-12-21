@@ -1,0 +1,9 @@
+[PASS] submission.yaml: ple-veritas: google-cloud/gemini-4-neon, egress none
+[WARN] files: this folder is below the root of its git repository (/agent/repos/tmp-326666d8e64528a1/runs/worktrees/original), and the server builds a repository with submission.yaml at its root: what is committed is checked in a repository of its own
+[PASS] build: bundle 111 MiB, built in 18 s; image plebench-serve:853532a52dd595ae
+[PASS] model: Gemini 4 Neon answered in 0.0 s through the egress proxy
+[PASS] listen: websocket accepted 1 s after start
+[FAIL] smoke: done after 0 request(s), but /app/hello.txt holds 'cat: /app/hello.txt: No such file or directory'
+
+not ready: fix the FAIL lines above (logs in /home/ubuntu/.cache/plebench/ple-veritas)
+KIT_EXIT=1

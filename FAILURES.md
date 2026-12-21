@@ -18,5 +18,5 @@ failures go here too once runs exist (from `research/ledger.jsonl`).
 | F11 | randomized tests | IFC duplicate-id corruption case not detected | test inserted the entity after `END-ISO`, outside DATA | test fixed; checker was right |
 | F12 | vt.xlsx / vt.docx | ResourceWarning: unclosed files | `open(...).read()` without close | fixed |
 | F13 | original Veritas 2.0 | `kit check`: files WARN, submission.yaml not at repo root | original layout | addressed by D1 |
-| F14 | original vs new under mock | the mock's scripted policy does not parse the original's JSON-wrapped prompt; it falls back to a slow loop | test double is tailored to the new prompt format | **not a harness result**; the comparison needs a real model |
+| F14 | original vs new under mock | the mock's scripted policy does not parse the original's JSON-wrapped prompt; it falls back to a slow loop | test double is tailored to the new prompt format; in the kit run the original then sent `done` after 0 protocol requests (smoke FAIL, `research/kit_check_original_mock_model.log`) | **not a harness verdict**; the comparison needs a real model |
 | F15 | kit check, artifacts stage | `[WARN] artifacts: no artifacts/ yet` | needs an official dev run with the real model | **open blocker** (needs authorization + credentials) |
