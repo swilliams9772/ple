@@ -48,7 +48,29 @@ class OutOfTime(Exception):
 
 
 class Transient(Exception):
-    pass
+    def __init__(self, message, after=None):
+        super().__init__(message)
+        self.after = after
+
+
+RETRY_IN = re.compile(r"retry in\s+(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:(\d+(?:\.\d+)?)s)?", re.I)
+RETRY_DELAY = re.compile(r'"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"')
+PER_DAY = re.compile(r"per ?day|PerDay", re.I)
+
+
+def retry_hint(text):
+    """Seconds the provider asks us to wait, or None. A per-day quota with no
+    hint is treated as unrecoverable within a task."""
+    m = RETRY_DELAY.search(text or "")
+    if m:
+        return float(m.group(1))
+    m = RETRY_IN.search(text or "")
+    if m and any(m.groups()):
+        h, mi, s = m.groups()
+        return int(h or 0) * 3600 + int(mi or 0) * 60 + float(s or 0)
+    if PER_DAY.search(text or ""):
+        return float("inf")
+    return None
 
 
 def family(model):
@@ -306,6 +328,9 @@ class Model:
                 if attempt >= len(RETRY_WAITS):
                     raise Transient("model unavailable after retries: " + str(e)[:300]) from None
                 wait = RETRY_WAITS[attempt] * self.retry_scale
+                after = getattr(e, "after", None)
+                if after is not None:
+                    wait = max(wait, after * self.retry_scale)
                 attempt += 1
                 self.retries += 1
                 if deadline - self.clock() < wait + 10:
@@ -379,7 +404,8 @@ class Model:
         if status == 200:
             return
         if status in RETRYABLE or status >= 500:
-            raise Transient("HTTP %d %s" % (status, text[:300]))
+            after = retry_hint(text) if status in (429, 503) else None
+            raise Transient("HTTP %d %s" % (status, text[:300]), after=after)
         if status in (400, 413, 422):
             raise BadRequest("HTTP %d %s" % (status, text[:1500]))
         raise BadRequest("HTTP %d %s" % (status, text[:600]))

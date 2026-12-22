@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-21T06:02:14Z",
-  "commit": "f6c72da02a12ca48727f51fe9776139308e654fd",
+  "date": "2026-12-22T09:07:22Z",
+  "commit": "756bf79f604264d959637983a17e4f084d2f88f9",
   "dirty": true,
   "python": "3.12.3",
   "suites": [
@@ -33,7 +33,7 @@
         "randomized/metamorphic case checks: 10674",
         "",
         "----------------------------------------------------------------------",
-        "Ran 28 tests in 2.570s",
+        "Ran 28 tests in 2.595s",
         "",
         "OK"
       ],
@@ -43,12 +43,12 @@
       "suite": "dxf/eml cross-check (ezdxf if installed)",
       "ok": true,
       "exit": 0,
-      "seconds": 10.0,
+      "seconds": 10.1,
       "tail": [
         "Drawing units ($INSUNITS) are not exported for DXF R12.",
         ".......",
         "----------------------------------------------------------------------",
-        "Ran 11 tests in 9.733s",
+        "Ran 11 tests in 9.788s",
         "",
         "OK"
       ],
@@ -62,7 +62,35 @@
       "tail": [
         "....",
         "----------------------------------------------------------------------",
-        "Ran 4 tests in 0.004s",
+        "Ran 4 tests in 0.005s",
+        "",
+        "OK"
+      ],
+      "tests": 4
+    },
+    {
+      "suite": "harness guardrails",
+      "ok": true,
+      "exit": 0,
+      "seconds": 1.3,
+      "tail": [
+        "...........",
+        "----------------------------------------------------------------------",
+        "Ran 11 tests in 1.160s",
+        "",
+        "OK"
+      ],
+      "tests": 11
+    },
+    {
+      "suite": "model retry hints / quota",
+      "ok": true,
+      "exit": 0,
+      "seconds": 0.1,
+      "tail": [
+        "....",
+        "----------------------------------------------------------------------",
+        "Ran 4 tests in 0.006s",
         "",
         "OK"
       ],
@@ -72,12 +100,12 @@
       "suite": "end-to-end protocol (real TCP)",
       "ok": true,
       "exit": 0,
-      "seconds": 50.7,
+      "seconds": 53.2,
       "tail": [
         "ResourceWarning: Enable tracemalloc to get the object allocation traceback",
         ".",
         "----------------------------------------------------------------------",
-        "Ran 18 tests in 50.606s",
+        "Ran 18 tests in 53.056s",
         "",
         "OK"
       ],

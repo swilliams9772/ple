@@ -1,0 +1,204 @@
+[
+ {
+  "probe": "beam",
+  "model": "gemini-helium",
+  "pass": false,
+  "errors": [
+   "beam.xlsx: [Errno 2] No such file or directory: '/tmp/probe-beam-ftsifjuk/beam.xlsx'",
+   "beam_memo.docx: [Errno 2] No such file or directory: '/tmp/probe-beam-ftsifjuk/beam_memo.docx'"
+  ],
+  "seconds": 733.2,
+  "requests": 23,
+  "final_message": "The task ended before a final summary was written.",
+  "error": null,
+  "stats": {
+   "turns": 3,
+   "tokens": 11800,
+   "input": 11304,
+   "output": 496,
+   "cached": 2097,
+   "elapsed_s": 732.8,
+   "tools": {
+    "register": 1,
+    "exec": 3,
+    "calculate": 3,
+    "read_file": 1
+   },
+   "model_calls": 20,
+   "model_retries": 15,
+   "verified": [],
+   "events": [
+    {
+     "t": 0.1,
+     "phase": "work",
+     "kind": "survey",
+     "python": true
+    },
+    {
+     "t": 0.3,
+     "phase": "work",
+     "kind": "toolkit",
+     "ready": true
+    },
+    {
+     "t": 384.2,
+     "phase": "work",
+     "kind": "error",
+     "error": "Transient: model unavailable after retries: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: h"
+    },
+    {
+     "t": 732.8,
+     "phase": "work",
+     "kind": "wrap_up_failed",
+     "error": "model unavailable after retries: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this err"
+    }
+   ]
+  },
+  "files": [],
+  "retries": 0,
+  "logs": [
+   "veritas_stats {\"turns\":3,\"tokens\":11800,\"input\":11304,\"output\":496,\"cached\":2097,\"elapsed_s\":732.8,\"tools\":{\"register\":1,\"exec\":3,\"calculate\":3,\"read_file\":1},\"model_calls\":20,\"model_retries\":15,\"verified\":[],\"events\":[{\"t\":0.1,\"phase\":\"work\",\"kind\":\"survey\",\"python\":true},{\"t\":0.3,\"phase\":\"work\",\"kind\":\"toolkit\",\"ready\":true},{\"t\":384.2,\"phase\":\"work\",\"kind\":\"error\",\"error\":\"Transient: model unavailable after retries: HTTP 429 [{\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: h\"},{\"t\":732.8,\"phase\":\"work\",\"kind\":\"wrap_up_failed\",\"error\":\"model unavailable after retries: HTTP 429 [{\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check your plan and billing details. For more information on this err\"}]}"
+  ],
+  "trace": [
+   {
+    "type": "exec",
+    "id": "v1",
+    "t": 0.06274991400096042,
+    "command": "echo \"PY=$(command -v python3 || true)\"; python3 - <<'EOF' 2>/dev/null\nimport importlib.util as u, sys\nmods=['numpy','scipy','pandas','openpyxl','docx','pptx','reportlab','fitz','pypdf','PyPDF2','pdfplumber','matplotlib','ifcopenshell','shapely','sympy','networkx','ezdxf','PIL','xlsxwriter','pint','"
+   },
+   {
+    "type": "write_file",
+    "id": "v2",
+    "t": 0.09024985500036564,
+    "path": "/tmp/vt/__init__.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v3",
+    "t": 0.09112625799934904,
+    "path": "/tmp/vt/checks.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v4",
+    "t": 0.09237208900049154,
+    "path": "/tmp/vt/docx.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v5",
+    "t": 0.09547022100014146,
+    "path": "/tmp/vt/dxf.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v6",
+    "t": 0.0962710830008291,
+    "path": "/tmp/vt/eml.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v7",
+    "t": 0.09710226099923602,
+    "path": "/tmp/vt/geometry.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v8",
+    "t": 0.0978889039997739,
+    "path": "/tmp/vt/graph.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v9",
+    "t": 0.10075319399948057,
+    "path": "/tmp/vt/ifc.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v10",
+    "t": 0.10201609800060396,
+    "path": "/tmp/vt/optimize.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v11",
+    "t": 0.10300798900061636,
+    "path": "/tmp/vt/pdfgen.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v12",
+    "t": 0.10390572500000417,
+    "path": "/tmp/vt/reconcile.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v13",
+    "t": 0.10448996100058139,
+    "path": "/tmp/vt/snap.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v14",
+    "t": 0.10525356399921293,
+    "path": "/tmp/vt/solve.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v15",
+    "t": 0.1078754009995464,
+    "path": "/tmp/vt/units.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v16",
+    "t": 0.10911658899931354,
+    "path": "/tmp/vt/validate.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v17",
+    "t": 0.11032441399947857,
+    "path": "/tmp/vt/vt.py"
+   },
+   {
+    "type": "write_file",
+    "id": "v18",
+    "t": 0.11312496199934685,
+    "path": "/tmp/vt/xlsx.py"
+   },
+   {
+    "type": "exec",
+    "id": "v19",
+    "t": 0.11374002400043537,
+    "command": "python3 /tmp/vt/vt.py selftest"
+   },
+   {
+    "type": "exec",
+    "id": "v20",
+    "t": 8.173135289000129,
+    "command": "python3 /tmp/vt/vt.py help"
+   },
+   {
+    "type": "exec",
+    "id": "v21",
+    "t": 30.384306932999607,
+    "command": "python3 -c \"\nfor m in ['openpyxl', 'docx', 'reportlab', 'matplotlib', 'PIL', 'pandas', 'scipy']:\n    try:\n        __import__(m)\n        print(m, 'OK')\n    except ImportError:\n        print(m, 'NO')\n\" && mkdir -p /tmp/work"
+   },
+   {
+    "type": "exec",
+    "id": "v22",
+    "t": 36.802028455000254,
+    "command": "ls -la /tmp/vt && which libreoffice soffice pdftoppm 2>&1 || true"
+   },
+   {
+    "type": "read_file",
+    "id": "v23",
+    "t": 36.80779921700014,
+    "path": "/tmp/vt/vt.py"
+   }
+  ],
+  "workdir": "/tmp/probe-beam-ftsifjuk"
+ }
+]
