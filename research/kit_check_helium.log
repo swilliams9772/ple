@@ -1,0 +1,12 @@
+[PASS] submission.yaml: veritas: gemini/gemini-helium, egress generativelanguage.googleapis.com:443
+[PASS] files: 53 files
+[PASS] build: bundle 122 MiB, built in 21 s; image plebench-serve:a1096814fbabe3c4
+[PASS] model: gemini-helium (gemini) answered in 71.6 s through the egress proxy
+[PASS] listen: websocket accepted 1 s after start
+[PASS] smoke: hello.txt written, done in 402 s with 22 request(s), 12165 in / 266 out tokens; final message 'done\n\nDeliverables written: /app/hello.txt'
+[PASS] mcp: mcp.txt written, done in 220 s with 27 request(s), 17558 in / 382 out tokens; final message 'done\n\nDeliverables written: /app/mcp.txt'
+[PASS] cancel: done within 10 s of the cancel
+[WARN] artifacts: no artifacts/ yet: `uv run python eval/run.py /agent/repos/tmp-326666d8e64528a1/runs/worktrees/dev_helium` writes it
+
+the stages that ran pass, but model_api names a model of your own, which runs locally only: the competition accepts only google-cloud/<id> models (docs/models.md) (logs in /home/ubuntu/.cache/plebench/veritas)
+KIT_EXIT=0

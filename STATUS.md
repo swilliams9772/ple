@@ -33,8 +33,8 @@ The Pi on Claude Opus 5.5 template's committed `artifacts/manifest.json` records
 
 ## Blockers
 
-1. **No model access.** There are no `MODEL_PROXY_URL`/`MODEL_PROXY_KEY` and no judge here, and spending needs approval. This blocks every dev-set measurement, all ablations, both data figures, and `artifacts/`.
-2. **No Hugging Face access** to the gated dev dataset (`HF_TOKEN`).
+1. **No competition-model access.** A Google AI Studio key is configured locally (git-ignored `.env`, plus `/tmp/ple-local.env` for the kit; never committed). With it, Veritas passes every live kit stage on the free-tier `gemini/gemini-helium` model (EXPERIMENTS.md). `google-cloud/gemini-4-neon` through the kit needs a Vertex-backed proxy (`kit/model_proxy`, gcloud credentials) or a billed AI Studio call; spending on Neon still needs explicit approval.
+2. **No Hugging Face access** to the gated dev dataset: `eval/run.py` fails with `GatedRepoError` (measured 2026-12-22). Needs `HF_TOKEN` from an account granted access at huggingface.co/datasets/google/physical-engineerings-last-exam. This blocks every dev score, including free Helium runs.
 3. GitHub: the entry is pushed to https://github.com/swilliams9772/ple on branch `cursor/veritas-111a` (public). Its `main` still holds the Pi template; submit from the Veritas branch only, after `artifacts/` exist.
 
 ## Next steps once authorized

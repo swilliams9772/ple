@@ -25,4 +25,5 @@ failures go here too once runs exist (from `research/ledger.jsonl`).
 | F18 | vt.dxf check | `$HANDSEED` reported below the largest handle | the header's own `$HANDSEED` value (group 5) was counted as a handle | fixed |
 | F19 | DXF cross-check reference | ezdxf bounding boxes for ARC/ELLIPSE exceed the true curve (e.g. 159.02005 vs exact 159.01983) | ezdxf's bbox approximates curves | not ours; reference uses ezdxf's dense vertices / analytic sampling for curves |
 | F20 | vt.dxf dimensions | dimension value empty for ezdxf R2018 files | group 42 (measurement) not written | fixed: rendered block text, else value from definition points; 101 random dims match ezdxf's get_measurement() |
-
+| F21 | live model (Helium) | HTTP 503 "model is currently experiencing high demand" on 6 of 8 direct calls; kit smoke took 402 s | provider overload on the free tier | `llm.py` already retries 503 with backoff; kit stages passed. Use `--trials 1` for free-tier dev runs |
+| F22 | dev dataset | `eval/run.py` refused: GatedRepoError | dataset is gated; no HF_TOKEN | blocked on user (STATUS.md) |
