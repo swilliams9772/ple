@@ -8,6 +8,7 @@ cancel or the deadline always ends with `done` and the best summary so far.
 """
 
 import asyncio
+import copy
 import hashlib
 import json
 import os
@@ -112,6 +113,7 @@ class Agent:
         self.contract = None
         self.requirements = []
         self.verified = {}
+        self.cell_checks = {}
         self.summary = ""
         self.final_text = ""
         self.last_text = ""
@@ -133,7 +135,7 @@ class Agent:
         self.mcp_direct = {}
         self.mcp_catalog_mode = True
         self.events = []
-        self.snapshots = []
+        self.verify_exec = False
         self.phase_deadline = bridge.deadline
         self.token_cap = self.cfg.token_budget
         window = getattr(model, "window", 128_000)
@@ -155,7 +157,7 @@ class Agent:
         path = clean(path).strip()
         if not path:
             raise ValueError("empty path")
-        return path if path.startswith("/") else posixpath.normpath(posixpath.join(self.b.workdir, path))
+        return posixpath.normpath(posixpath.join(self.b.workdir, path))
 
     async def account(self, usage):
         inp, out, cached = llm.usage_numbers(usage)
@@ -237,7 +239,11 @@ class Agent:
     def tools_for(self, phase):
         tools = list(BASE_TOOLS)
         if phase == "verify":
-            tools = [t for t in tools if t["function"]["name"] in {"exec", "read_file", "inspect", "view_image", "validate", "calculate"}]
+            allowed = {"read_file", "inspect", "view_image", "validate", "calculate"}
+            if self.verify_exec:
+                allowed.add("exec")
+            # Application mutations cannot be rolled back by filesystem snapshots.
+            return [t for t in tools if t["function"]["name"] in allowed]
         if self.sessions:
             if self.mcp_catalog_mode:
                 tools += [MCP_FIND, MCP_CALL]
@@ -249,6 +255,8 @@ class Agent:
 
     # ---------- tool implementations ----------
     async def run_tool(self, name, args):
+        if self.phase == "verify" and name not in {t["function"]["name"] for t in self.tools_for("verify")}:
+            raise PermissionError("tool unavailable during verification")
         if not isinstance(args, dict):
             raise ValueError("arguments must be a JSON object")
         self.tool_counts[name] = self.tool_counts.get(name, 0) + 1
@@ -257,6 +265,8 @@ class Agent:
             if not isinstance(cmd, str) or not cmd.strip():
                 raise ValueError("command required")
             budget = max(1, int(self.time_left() - 5))
+            # Even a command that times out may have changed any output.
+            self.verified.clear()
             r = await self.b.exec(cmd, args.get("timeout_sec") or 120, budget=budget)
             if self.phase != "verify":
                 self.wrote = True
@@ -376,12 +386,12 @@ class Agent:
         if not isinstance(reqs, list):
             raise ValueError("requirements must be a list of strings")
         application = bool(args.get("application"))
-        answer_only = bool(args.get("answer_only")) and not paths and not application
         if self.contract:
             lost = set(self.contract["deliverables"]) - set(paths)
             if lost:
                 paths = self.contract["deliverables"] + [p for p in paths if p not in self.contract["deliverables"]]
             application = application or self.contract["application"]
+        answer_only = bool(args.get("answer_only")) and not paths and not application
         self.contract = {"deliverables": paths, "application": application, "answer_only": answer_only}
         old = {r["text"]: r for r in self.requirements}
         self.requirements = [
@@ -416,8 +426,12 @@ class Agent:
         raise ValueError("give an expression, or method balance|select|convert")
 
     async def validate(self, path, cells=None):
+        if cells is not None and self.phase != "verify":
+            self.cell_checks[path] = cells
+        if cells is None:
+            cells = self.cell_checks.get(path)
         if not self.python or not self.toolkit_ready:
-            r = await self.b.exec("test -e %s && (stat -c '%%s' %s 2>/dev/null || wc -c < %s)" % ((json.dumps(path),) * 3), 30)
+            r = await self.b.exec("test -e %s && (stat -c '%%s' %s 2>/dev/null || wc -c < %s)" % ((_shq(path),) * 3), 30)
             ok = r.get("exit_code") == 0 and (r.get("output") or "0").strip() not in ("", "0")
             info = {"path": path, "ok": ok, "checks": ["exists and non-empty only (no python3 in task container)"]}
             if not ok:
@@ -486,7 +500,7 @@ class Agent:
 
     # ---------- transactional snapshots (inside the task container) ----------
     def snap_paths(self):
-        return [p for p in (self.contract or {}).get("deliverables", []) if not p.endswith("/")]
+        return list((self.contract or {}).get("deliverables", []))
 
     async def snapshot(self, tag):
         paths = self.snap_paths()
@@ -497,7 +511,10 @@ class Agent:
             info = json.loads((r.get("output") or "").strip().splitlines()[-1])
         except (ValueError, IndexError):
             return None
-        self.note("snapshot", tag=tag, files=len(info.get("hashes", {})))
+        hashes = info.get("hashes") if isinstance(info, dict) else None
+        if r.get("exit_code") != 0 or not isinstance(hashes, dict) or set(hashes) != set(paths):
+            return None
+        self.note("snapshot", tag=tag, files=len(hashes))
         return info.get("hashes")
 
     async def hashes(self):
@@ -510,12 +527,16 @@ class Agent:
         except (ValueError, IndexError):
             return None
 
-    async def restore(self, tag):
-        paths = self.snap_paths()
+    async def restore(self, tag, before):
+        paths = list(before)
+        self.verified.clear()
+        previous = self.final_text
+        self.final_text = "Restore could not be confirmed. Check the deliverables before use."
         r = await self.b.exec("python3 %s/vt.py snap restore %s %s" % (REMOTE_VT, tag, _shq(dump(paths))), 120)
         self.note("restore", tag=tag, output=(r.get("output") or "")[-300:])
-        for p in paths:
-            self.verified.pop(p, None)
+        if r.get("exit_code") != 0 or await self.hashes() != before:
+            raise RuntimeError("unconfirmed restore: " + tag)
+        self.final_text = previous
 
     # ---------- completion gate ----------
     async def gate(self):
@@ -528,9 +549,7 @@ class Agent:
             return []
         problems = []
         for path in self.contract["deliverables"]:
-            if path.endswith("/"):
-                continue
-            info = self.verified.get(path) or await self.validate(path)
+            info = await self.validate(path)
             if not info.get("ok"):
                 problems.append("%s: %s" % (path, "; ".join(info.get("errors") or ["failed validation"])))
             elif info.get("warnings"):
@@ -753,6 +772,9 @@ class Agent:
                         continue
                     if problems:
                         self.note("gate_unresolved", problems=problems[:5])
+                        if tools_phase == "repair":
+                            return "", groups, False
+                        text = "Unresolved checks:\n- " + "\n- ".join(problems[:5]) + "\n\n" + text
                 groups.append(group)
                 if self.partial and tools_phase != "verify":
                     text = self.partial + "\n" + text
@@ -815,11 +837,23 @@ class Agent:
         brief = "TASK (verbatim):\n%s\n\nWorkdir: %s\n\n%s\n\nAuthor's final message:\n%s" % (
             self.b.task.get("instruction") or "", self.b.workdir, self.state_text(), clip(self.final_text, 12000))
         base = [{"role": "system", "content": prompts.VERIFY}, {"role": "user", "content": brief}]
-        text, _, finished = await self.loop(base, [], "verify", max_nudges=0)
-        after = await self.hashes()
-        if before is not None and after is not None and before != after:
-            self.note("verify_modified_files")
-            await self.restore("pre_verify")
+        self.verify_exec = before is not None
+        validated = self.verified.copy()
+        try:
+            text, _, finished = await self.loop(base, [], "verify", max_nudges=0)
+        finally:
+            self.verify_exec = False
+            if before is not None and not self.b.cancelled.is_set():
+                try:
+                    changed = await self.hashes() != before
+                except Cancelled:
+                    raise
+                except Exception:
+                    changed = True
+                if changed:
+                    self.note("verify_modified_files")
+                    await self.restore("pre_verify", before)
+            self.verified = validated
         report = parse_verdict(text)
         self.note("verdict", verdict=report.get("verdict"), defects=len(report.get("defects") or []), finished=finished)
         return report
@@ -828,25 +862,34 @@ class Agent:
         self.phase = "repair"
         self.phase_deadline = self.usable_end()
         self.token_cap = self.cfg.token_budget
-        await self.snapshot("pre_repair")
-        good_before = {p for p in self.verified}
+        before = await self.snapshot("pre_repair")
+        if self.snap_paths() and before is None:
+            self.note("repair_skipped", reason="no usable snapshot")
+            return False
+        # Keep the author's state paired with the original files on rollback.
+        original = copy.deepcopy((self.contract, self.requirements, self.verified,
+                                  self.final_text, self.partial, self.summary, self.cell_checks))
+        good_before = set(self.verified).intersection(before or {})
         findings = dump(report.get("defects") or [])[:12000]
         groups = groups + [[{"role": "user", "content": prompts.REPAIR + findings}, {"role": "assistant", "content": "I will re-check each finding against the evidence and fix the confirmed defects."}]]
-        text, groups, finished = await self.loop(base, groups, "repair", on_final=lambda _t: self.gate())
-        broken = []
-        for p in good_before:
-            info = await self.validate(p)
-            if not info.get("ok"):
-                broken.append(p)
-        if broken:
-            self.note("repair_broke_files", files=broken)
-            await self.restore("pre_repair")
-            for p in broken:
-                await self.validate(p)
-            return False
-        if text:
-            self.final_text = text
-        return finished
+        committed = False
+        try:
+            text, groups, finished = await self.loop(base, groups, "repair", on_final=lambda _t: self.gate())
+            broken = [p for p in sorted(good_before) if not (await self.validate(p)).get("ok")]
+            if broken:
+                self.note("repair_broke_files", files=broken)
+            if broken or not finished:
+                return False
+            if text:
+                self.final_text = text
+            committed = True
+            return True
+        finally:
+            if not committed and before is not None and not self.b.cancelled.is_set():
+                (self.contract, self.requirements, validated,
+                 self.final_text, self.partial, self.summary, self.cell_checks) = original
+                await self.restore("pre_repair", before)
+                self.verified = validated
 
     async def solve(self):
         if self.cfg.survey:
@@ -863,7 +906,7 @@ class Agent:
         if any("missing" in p for p in problems):
             return
         rounds = 0
-        while rounds < self.cfg.rounds and self.time_left() > 0:
+        while rounds < self.cfg.rounds and not self.b.cancelled.is_set():
             rounds += 1
             end = min(0.95, share + self.cfg.verify_share * rounds)
             if (self.usable_end() - self.b.clock()) < 300:
@@ -874,7 +917,8 @@ class Agent:
                 break
             if self.usable_end() - self.b.clock() < 240:
                 break
-            await self.repair(base, groups, report)
+            if not await self.repair(base, groups, report):
+                break
 
     async def wrap_up(self):
         """Ask for a final message without tools when work ended without one."""
@@ -918,11 +962,14 @@ def parse_verdict(text):
         try:
             data = json.loads(m.group(0))
             if isinstance(data, dict):
-                data.setdefault("defects", [])
-                return data
+                defects = data.setdefault("defects", [])
+                if isinstance(defects, list) and all(isinstance(d, dict) for d in defects):
+                    return data
         except ValueError:
             pass
     low = text.lower()
+    if re.fullmatch(r"(?:pass[.: -]*)?no (?:critical |major )?defects(?: found)?[.!]?", low.strip()):
+        return {"verdict": "pass", "defects": []}
     if "critical" in low or "defect" in low:
         return {"verdict": "defects", "defects": [{"severity": "major", "location": "see report", "evidence": clip(text, 4000), "fix": "see report"}]}
     return {"verdict": "unparsed" if text else "none", "defects": []}

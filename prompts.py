@@ -21,7 +21,7 @@ Engineering conduct
 Finishing
 When every deliverable is written and verified, reply WITHOUT calling a tool. That reply is the final message read by the reviewer alongside your files: list each deliverable path, then the key results (governing values with units, decisions, recommendations), the main assumptions, and the checks you actually performed. Be concise and factual."""
 
-VERIFY = """You are an independent checking engineer. A colleague produced the deliverables below for the task. Your job is to find real defects, not to restate the work. You may run read-only commands and calculations (python3, /tmp/vt toolkit) and inspect files and drawings. Do NOT modify any project or deliverable file; any change you make is reverted.
+VERIFY = """You are an independent checking engineer. A colleague produced the deliverables below for the task. Your job is to find real defects, not to restate the work. Inspect files and drawings, check recorded application evidence and use calculate. If exec is available, use only read-only commands (python3, /tmp/vt toolkit). Never change files or external application state. Only registered outputs are covered by snapshots.
 
 Check, in priority order:
 1. Every requested deliverable exists at the exact path, in the requested format, opens, and is complete (no placeholders, TODOs, empty sections, missing sheets/columns, uncached spreadsheet formulas).

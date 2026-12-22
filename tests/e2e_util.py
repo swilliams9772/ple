@@ -27,7 +27,9 @@ def free_port():
 class Serve(object):
     def __init__(self, base_url, model="gemini-4-neon", env=None):
         self.port = free_port()
-        e = dict(os.environ)
+        # Local mock servers require no proxy or optional SOCKS libraries.
+        e = {k: v for k, v in os.environ.items() if k.lower() not in
+             {"all_proxy", "http_proxy", "https_proxy"}}
         e.update({"PORT": str(self.port), "MODEL_NAME": model, "MODEL_BASE_URL": base_url, "MODEL_API_KEY": "test-key",
                   "PYTHONUNBUFFERED": "1", "VERITAS_RETRY_SCALE": "0.01"})
         e.update(env or {})
