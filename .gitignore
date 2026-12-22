@@ -5,3 +5,6 @@ __pycache__/
 /data/
 *.egg-info/
 .pytest_cache/
+/.env
+*.env
+local.env

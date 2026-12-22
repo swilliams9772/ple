@@ -13,5 +13,6 @@
   "model_argon": {"ref": "HEAD", "model": "google-cloud/gemini-4-argon", "note": "model family"},
   "model_flash": {"ref": "HEAD", "model": "google-cloud/gemini-3.8-flash", "note": "cheap model (cost axis)"},
   "model_opus": {"ref": "HEAD", "model": "google-cloud/claude-opus-5-5", "note": "model family"},
-  "model_gptoss": {"ref": "HEAD", "model": "google-cloud/gpt-oss-120b", "note": "open-weights model"}
+  "model_gptoss": {"ref": "HEAD", "model": "google-cloud/gpt-oss-120b", "note": "open-weights model"},
+  "dev_helium": {"ref": "HEAD", "model": "gemini/gemini-helium", "env": {"VERITAS_TOKEN_BUDGET": "1000000", "VERITAS_MAX_TURNS": "60"}, "note": "free-tier development model via Google AI Studio; local runs only, not a competition model; the judge falls back to the same model, so scores are not comparable to official ones"}
 }
