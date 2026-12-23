@@ -23,6 +23,11 @@ except ImportError:  # running as a loose script directory
     import eml as _eml
 
 ERROR_CODES = ("#REF!", "#DIV/0!", "#NAME?", "#VALUE!", "#N/A", "#NUM!", "#NULL!", "#CIRC!")
+ZIP_MEMBER_CHECKS = (
+    ".py", ".json", ".geojson", ".xlsx", ".xlsm", ".docx", ".pptx", ".pdf", ".ifc",
+    ".csv", ".tsv", ".md", ".txt", ".dxf", ".eml", ".xml", ".svg",
+)
+ZIP_MEMBER_LIMIT = 25_000_000
 
 
 def _num(v):
@@ -162,18 +167,28 @@ def check_zip(data, info, depth=0):
     if unsafe:
         info["errors"].append("unsafe paths: %s" % unsafe[:5])
     if depth == 0:
-        for n in names[:60]:
+        checked = 0
+        for n in names:
+            if checked >= 60:
+                info["warnings"].append("zip has more than 60 files; only the first 60 were checked")
+                break
             ext = os.path.splitext(n)[1].lower()
-            if ext in (".py", ".json", ".xlsx", ".docx", ".pdf", ".ifc", ".csv"):
-                sub = {"path": n, "errors": [], "warnings": [], "checks": []}
-                try:
-                    _dispatch(n, z.read(n), sub, None, depth + 1)
-                except Exception as e:
-                    sub["errors"].append(str(e))
-                for e in sub["errors"]:
-                    info["errors"].append("%s: %s" % (n, e))
-                for w in sub["warnings"]:
-                    info["warnings"].append("%s: %s" % (n, w))
+            if ext not in ZIP_MEMBER_CHECKS:
+                continue
+            info_m = z.getinfo(n)
+            if info_m.file_size > ZIP_MEMBER_LIMIT:
+                info["warnings"].append("%s: %d bytes, too large to check inside the zip" % (n, info_m.file_size))
+                continue
+            checked += 1
+            sub = {"path": n, "errors": [], "warnings": [], "checks": []}
+            try:
+                _dispatch(n, z.read(n), sub, None, depth + 1)
+            except Exception as e:
+                sub["errors"].append(str(e))
+            for e in sub["errors"]:
+                info["errors"].append("%s: %s" % (n, e))
+            for w in sub["warnings"]:
+                info["warnings"].append("%s: %s" % (n, w))
 
 
 def check_py(data, info, name):
@@ -197,13 +212,45 @@ def check_json(data, info):
         info["errors"].append("invalid JSON: %s" % e)
 
 
-def check_csv(data, info):
+def _decode_text(data, info):
     try:
-        text = data.decode("utf-8-sig")
+        return data.decode("utf-8-sig")
     except UnicodeDecodeError:
-        text = data.decode("latin-1")
         info["warnings"].append("not UTF-8")
-    rows = list(csv.reader(io.StringIO(text)))
+        return data.decode("latin-1")
+
+
+def sniff_delimiter(text, ext):
+    """Pick the delimiter that splits the sample into the most consistent table."""
+    if ext == ".tsv":
+        return "\t"
+    sample = "\n".join(text.splitlines()[:40])
+    best, best_score = ",", -1.0
+    for delim in (",", "\t", ";", "|"):
+        try:
+            rows = [r for r in csv.reader(io.StringIO(sample), delimiter=delim) if any(c.strip() for c in r)]
+        except csv.Error:
+            continue
+        if not rows:
+            continue
+        widths = [len(r) for r in rows]
+        mode = max(set(widths), key=widths.count)
+        if mode < 2:
+            continue
+        score = (widths.count(mode) / len(widths)) * mode
+        if score > best_score:
+            best, best_score = delim, score
+    return best
+
+
+def check_csv(data, info, ext=".csv"):
+    text = _decode_text(data, info)
+    delim = sniff_delimiter(text, ext)
+    try:
+        rows = list(csv.reader(io.StringIO(text), delimiter=delim))
+    except csv.Error as e:
+        info["errors"].append("CSV does not parse: %s" % e)
+        return
     rows = [r for r in rows if any(x.strip() for x in r)]
     if not rows:
         info["errors"].append("CSV has no rows")
@@ -211,9 +258,36 @@ def check_csv(data, info):
     widths = {}
     for r in rows:
         widths[len(r)] = widths.get(len(r), 0) + 1
-    info["checks"].append("csv: %d rows, columns per row %s" % (len(rows), dict(sorted(widths.items()))))
+    shown = {",": "comma", "\t": "tab", ";": "semicolon", "|": "pipe"}.get(delim, delim)
+    info["checks"].append("csv (%s): %d rows, columns per row %s" % (shown, len(rows), dict(sorted(widths.items()))))
     if len(widths) > 1:
         info["warnings"].append("ragged CSV: rows have differing column counts %s" % dict(sorted(widths.items())))
+    header = [c.strip() for c in rows[0]]
+    if len(rows) > 1 and header and all(not re.fullmatch(r"-?\d+(\.\d+)?", c or "x") for c in header):
+        blank = [i + 1 for i, c in enumerate(header) if not c]
+        if blank:
+            info["warnings"].append("CSV header has empty column name(s) at position %s" % blank[:8])
+        seen, dup = set(), []
+        for c in header:
+            key = c.lower()
+            if c and key in seen and c not in dup:
+                dup.append(c)
+            seen.add(key)
+        if dup:
+            info["warnings"].append("CSV header has duplicate column name(s): %s" % dup[:8])
+
+
+def check_markdown(data, info):
+    text = _decode_text(data, info)
+    info["checks"].append("markdown: %d lines, %d words" % (text.count("\n") + 1, len(text.split())))
+    if not text.strip():
+        info["errors"].append("file is blank")
+        return
+    fences = [i + 1 for i, line in enumerate(text.splitlines()) if line.strip().startswith("```")]
+    if len(fences) % 2:
+        info["warnings"].append("unclosed code fence starting at line %d" % fences[-1])
+    heads = sum(1 for line in text.splitlines() if re.match(r"^#{1,6}\s+\S", line))
+    info["checks"].append("markdown headings: %d" % heads)
 
 
 def check_ifc(data, info):
@@ -284,7 +358,9 @@ def _dispatch(path, data, info, cells, depth=0):
     elif ext in (".json", ".geojson"):
         check_json(data, info)
     elif ext in (".csv", ".tsv"):
-        check_csv(data, info)
+        check_csv(data, info, ext)
+    elif ext == ".md":
+        check_markdown(data, info)
     elif ext in (".ifc",):
         check_ifc(data, info)
     elif ext in (".xml", ".svg", ".kml", ".gpx"):
@@ -300,7 +376,7 @@ def _dispatch(path, data, info, cells, depth=0):
         check_dxf(data, info)
     elif ext == ".eml":
         check_eml(data, info)
-    elif ext in (".txt", ".md", ".rst", ".html", ".htm", ".tex", ".yaml", ".yml", ".ini", ".cfg", ".toml", ".sh", ".m", ".js", ".ts", ".sql", ".inp", ".dat", ".log", ""):
+    elif ext in (".txt", ".rst", ".html", ".htm", ".tex", ".yaml", ".yml", ".ini", ".cfg", ".toml", ".sh", ".m", ".js", ".ts", ".sql", ".inp", ".dat", ".log", ""):
         check_text(data, info)
     else:
         info["checks"].append("%d bytes (no format-specific check for %s)" % (len(data), ext))

@@ -13,8 +13,9 @@ until priced from the proxy's billing; tokens are what the harness reported.
 | - | no official-runner experiments recorded yet | | | | | | | | | | | | |
 <!-- ledger:end -->
 
-**No dev-set score has been measured.** There are no model, judge or
-Hugging Face credentials in this environment, and the budget is zero.
+**No dev-set score has been measured.** The dev tasks are downloaded, but
+free Helium is capped at 20 requests per day, and no paid model call is
+authorized.
 
 ## Plan (ready to run once authorized)
 
@@ -57,3 +58,5 @@ reliability behavior, not its engineering score.
 | 2026-12-20 | see STATUS.md | `tests/run_regression.py` | see STATUS.md |
 | 2026-12-22 | ec02ba0 | Official `kit check --cancel-test`, model = local mock, after DXF/EML integration | all live stages PASS; artifacts WARN. Log: `research/kit_check_mock_model.log` |
 | 2026-12-22 | f414e69 (variant `dev_helium`) | **First real-model run.** Official `kit check --cancel-test` with `gemini/gemini-helium` (Google AI Studio, user's key in an env file outside the repo; 1M-token budget, 60 turns) | model, listen, smoke, mcp, cancel: PASS. smoke 402 s / 22 requests / 12,165 in + 266 out tokens; mcp 220 s / 27 requests / 17,558 in + 382 out. Model call alone took 71.6 s; direct calls the same hour returned HTTP 503 "high demand" on 6 of 8 tries, so wall time is dominated by provider overload and retries. Not a competition model; says nothing about engineering score. Log: `research/kit_check_helium.log` |
+| 2026-12-22 | 2f39d32 | Live Helium probes (`research/live_probe.py`: beam workbook, DXF annotation, e-mail reply; tasks written for this repo) | All three stopped with no deliverable. The beam rerun used 20 model calls, then HTTP 429: free-tier limit of 20 requests per day. Result file: `research/live_probes/gemini-helium-20261222T082340Z.json`. Not a harness logic failure (F23). |
+| 2026-12-22 | 2f39d32 | Official `eval/run.py` on 3 dev tasks, model = `envprobe` mock (survey and stop; no task content used) | Pipeline ran: images built, containers started, harness finished, grader ran. Scores are 0 because the mock writes nothing; one judge call failed on the mock reply, as expected. Containers had Python 3.11; installed modules differed by task; the vt toolkit installed; these three exposed no MCP tools. A 29-task probe is still building images. |

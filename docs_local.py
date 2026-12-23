@@ -89,14 +89,32 @@ def pdf_text(data, pages=None):
     return head + "\n\n".join(parts)
 
 
+ZIP_TEXT = (".txt", ".md", ".csv", ".tsv", ".json", ".py", ".yaml", ".yml", ".ini", ".xml")
+ZIP_RICH = (".xlsx", ".xlsm", ".docx", ".pptx", ".dxf", ".eml", ".pdf", ".ifc")
+
+
 def zip_listing(data):
     z = zipfile.ZipFile(io.BytesIO(data))
     lines = ["[ZIP: %d entries]" % len(z.infolist())]
     for info in z.infolist()[:500]:
         lines.append("%10d  %s" % (info.file_size, info.filename))
-    small = [i for i in z.infolist() if not i.is_dir() and i.file_size < 200_000 and ext_of(i.filename) in (".txt", ".md", ".csv", ".json", ".py", ".yaml", ".yml", ".ini", ".xml")]
-    for info in small[:10]:
-        lines.append("\n=== %s\n%s" % (info.filename, z.read(info).decode("utf-8", "replace")[:8000]))
+    budget = 24000
+    shown = 0
+    for info in z.infolist():
+        if shown >= 12 or budget <= 0 or info.is_dir() or info.file_size > 2_000_000:
+            continue
+        ext = ext_of(info.filename)
+        if ext not in ZIP_TEXT and ext not in ZIP_RICH:
+            continue
+        try:
+            raw = z.read(info)
+            body = raw.decode("utf-8", "replace") if ext in ZIP_TEXT else to_text(info.filename, raw)
+        except Exception as e:
+            body = "[could not read: %s]" % e
+        chunk = body[: min(4000, budget)]
+        lines.append("\n=== %s\n%s" % (info.filename, chunk))
+        budget -= len(chunk)
+        shown += 1
     return "\n".join(lines)
 
 

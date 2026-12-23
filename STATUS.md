@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-20 (ET). **Not competition-ready**: no official dev
+Last updated 2026-12-22 (ET). **Not competition-ready**: no official dev
 run has been made, so `artifacts/` does not exist and no score is known.
 
 ## Done and verified
@@ -13,15 +13,18 @@ run has been made, so `artifacts/` does not exist and no score is known.
 
 ## Regression suite (`python tests/run_regression.py`)
 
-Run 2026-12-21 (ET) on the working tree of the commit that adds DXF/EML support:
+Run 2026-12-22 (ET). Machine-readable copy: `research/regression_last.json`.
 
 | Suite | Tests | Result |
 |---|---|---|
 | vt self-test, Python 3.12.3 | 1 | pass |
-| vt self-test, Python 3.8.20 | 1 | pass |
+| vt self-test, Python 3.8 | 1 | pass |
 | Toolkit randomized/metamorphic, independent references | 28 tests, 10,674 case checks | pass |
-| DXF and e-mail vs independent implementation (ezdxf 1.4.5, dev-only) and analytic sampling | 11 tests | pass |
+| DXF and e-mail vs independent implementation (ezdxf, dev-only) and analytic sampling | 11 tests | pass |
 | Research tools (ledger, ablation config) | 4 | pass |
+| Harness guardrails | 11 | pass |
+| Model retry hints and daily-quota stop | 4 | pass |
+| CSV, Markdown, and zip-member checks | 7 | pass |
 | End-to-end protocol over real TCP (mock model / evaluator / MCP) | 18 | pass |
 
 No test fails. These tests check reliability and correctness of tools, not
@@ -33,9 +36,10 @@ The Pi on Claude Opus 5.5 template's committed `artifacts/manifest.json` records
 
 ## Blockers
 
-1. **No competition-model access.** A Google AI Studio key is configured locally (git-ignored `.env`, plus `/tmp/ple-local.env` for the kit; never committed). With it, Veritas passes every live kit stage on the free-tier `gemini/gemini-helium` model (EXPERIMENTS.md). `google-cloud/gemini-4-neon` through the kit needs a Vertex-backed proxy (`kit/model_proxy`, gcloud credentials) or a billed AI Studio call; spending on Neon still needs explicit approval.
-2. **No Hugging Face access** to the gated dev dataset: `eval/run.py` fails with `GatedRepoError` (measured 2026-12-22). Needs `HF_TOKEN` from an account granted access at huggingface.co/datasets/google/physical-engineerings-last-exam. This blocks every dev score, including free Helium runs.
-3. GitHub: the entry is pushed to https://github.com/swilliams9772/ple on branch `cursor/veritas-111a` (public). Its `main` still holds the Pi template; submit from the Veritas branch only, after `artifacts/` exist.
+1. **Free Helium quota is 20 requests per day.** The Google AI Studio key is only in git-ignored env files. Kit stages passed on `gemini/gemini-helium`, but the free tier then returned HTTP 429 (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, limit 20). One engineering task needs more requests than that, so free Helium cannot produce a dev score. The owner chose to wait for the daily reset and to make no Neon, Gemma, or other paid calls.
+2. **No competition-model run.** Gemini 4 Neon bills the owner's Google project. No Neon call has been made.
+3. Dev tasks are downloaded (29 of 29) into the kit cache outside this repo, using the owner's Hugging Face token. The token is not committed. A mock-model environment probe of the real task containers is still building images.
+4. GitHub: the entry is pushed to https://github.com/swilliams9772/ple on branch `cursor/veritas-111a` (public). Its `main` still holds the Pi template; submit from the Veritas branch only, after `artifacts/` exist.
 
 ## Next steps once authorized
 

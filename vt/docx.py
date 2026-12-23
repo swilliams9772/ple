@@ -1,9 +1,9 @@
 """DOCX text extraction and Markdown -> DOCX writing (stdlib).
 
 md2docx supports headings (#..######), paragraphs, **bold**, *italic*,
-`code`, bullet and numbered lists, pipe tables, horizontal rules and page
-breaks (a line with \\pagebreak). Headings use real Heading styles so
-outlines and tables of contents work.
+`code`, fenced code blocks, bullet and numbered lists, pipe tables,
+horizontal rules and page breaks (a line with \\pagebreak). Headings use
+real Heading styles so outlines and tables of contents work.
 """
 
 import datetime
@@ -97,6 +97,12 @@ def _runs(s):
     return "".join(out)
 
 
+def _code(s):
+    return ('<w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:rPr>'
+            '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:sz w:val="20"/>'
+            '</w:rPr><w:t xml:space="preserve">%s</w:t></w:r></w:p>' % escape(s if s else " "))
+
+
 def _para(s, style=None, ind=None, align=None):
     ppr = ""
     if style or ind or align:
@@ -158,6 +164,15 @@ def markdown_body(md):
             level = len(m.group(1))
             out.append(_para(m.group(2).strip().rstrip("#").strip(), "Heading%d" % min(level, 4)))
             i += 1
+            continue
+        if s.startswith("```"):
+            flush()
+            i += 1
+            while i < len(lines) and not lines[i].strip().startswith("```"):
+                out.append(_code(lines[i]))
+                i += 1
+            if i < len(lines):
+                i += 1
             continue
         if s.startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|?\s*:?-{2,}", lines[i + 1]):
             flush()

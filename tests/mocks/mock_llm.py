@@ -103,7 +103,11 @@ class MockLLM(object):
         self.requests.append({"t": time.time(), "body": req, "auth": headers.get("authorization")})
         if self.log_path:
             with open(self.log_path, "a") as f:
-                f.write(json.dumps({"t": time.time(), "n_messages": len(req.get("messages") or []), "stream": req.get("stream"), "keys": sorted(req)}) + "\n")
+                rec = {"t": time.time(), "n_messages": len(req.get("messages") or []), "stream": req.get("stream"), "keys": sorted(req)}
+                if os.environ.get("MOCK_LLM_LOG_MESSAGES") == "1":
+                    rec["tools"] = [t.get("function", {}).get("name") for t in req.get("tools") or []]
+                    rec["messages"] = req.get("messages")
+                f.write(json.dumps(rec) + "\n")
         self._check_signatures(req)
         fault = self.faults.pop(0) if self.faults else None
         if fault:
@@ -333,10 +337,32 @@ def slow_policy(delay_sec):
     return policy
 
 
+def env_probe_policy(req, state):
+    """Environment compatibility probe for real task containers: lists the MCP
+    tool catalog, checks the toolkit, then stops. Solves nothing; never reads
+    task ids or graders."""
+    sys_t = system_text(req)
+    if sys_t.startswith("You are an independent checking engineer"):
+        return Reply('{"verdict":"pass","defects":[]}')
+    last = (req.get("messages") or [{}])[-1].get("content")
+    if isinstance(last, str) and ("Time is nearly up" in last or "Context is being condensed" in last):
+        return Reply("Environment probe finished; no deliverables were attempted.")
+    made = calls_made(req)
+    names = [t["function"]["name"] for t in req.get("tools") or []]
+    if "mcp_find" in names and "mcp_find" not in made:
+        return Reply(None, [("mcp_find", {"query": ""})])
+    if "exec" not in made:
+        return Reply(None, [("exec", {"command": "python3 /tmp/vt/vt.py help 2>&1 | head -3; echo VT_EXIT=$?; ls -la | head -30", "timeout_sec": 60})])
+    return Reply("Environment probe finished; no deliverables were attempted.")
+
+
+POLICIES = {"kit": kit_policy, "envprobe": env_probe_policy}
+
+
 async def _main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("MOCK_LLM_PORT", "18431"))
     host = os.environ.get("MOCK_LLM_HOST", "0.0.0.0")
-    m = MockLLM(kit_policy, flavor=os.environ.get("MOCK_LLM_FLAVOR", "openai"), log_path=os.environ.get("MOCK_LLM_LOG"))
+    m = MockLLM(POLICIES[os.environ.get("MOCK_LLM_POLICY", "kit")], flavor=os.environ.get("MOCK_LLM_FLAVOR", "openai"), log_path=os.environ.get("MOCK_LLM_LOG"))
     await m.start(host, port)
     print("mock llm listening on %s:%d (flavor %s)" % (host, m.port, m.flavor), flush=True)
     await asyncio.Event().wait()

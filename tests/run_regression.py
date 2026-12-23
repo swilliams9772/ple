@@ -55,6 +55,7 @@ def main():
     results.append(run("research tools", [py, "-m", "unittest", "test_research_tools"], None, ROOT / "tests"))
     results.append(run("harness guardrails", [py, "-m", "unittest", "test_guardrails"], None, ROOT / "tests"))
     results.append(run("model retry hints / quota", [py, "-m", "unittest", "test_llm_quota"], None, ROOT / "tests"))
+    results.append(run("csv/markdown/zip deliverable checks", [py, "-m", "unittest", "test_formats"], None, ROOT / "tests"))
     if not a.quick:
         results.append(run("end-to-end protocol (real TCP)", [py, "-m", "unittest", "test_e2e"], None, ROOT / "tests"))
     for r in results:

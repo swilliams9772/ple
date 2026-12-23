@@ -92,6 +92,13 @@ def file_text(path):
     if ext == ".eml":
         with open(path, "rb") as f:
             return eml.text(f.read())
+    if ext == ".zip":
+        import zipfile
+        with zipfile.ZipFile(path) as z:
+            lines = ["[ZIP: %d entries]" % len(z.infolist())]
+            for info in z.infolist()[:500]:
+                lines.append("%10d  %s" % (info.file_size, info.filename))
+            return "\n".join(lines)
     if ext == ".pdf":
         try:
             import pypdfium2 as pdfium
