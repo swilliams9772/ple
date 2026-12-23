@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-23T00:14:49Z",
-  "commit": "2f39d32c9523eb9be7d26ea9ab45cd79290307c8",
-  "dirty": true,
+  "date": "2026-12-23T00:16:26Z",
+  "commit": "d5eb72408d299fc23d7848b33994324923bfd4da",
+  "dirty": false,
   "python": "3.12.3",
   "suites": [
     {
@@ -28,12 +28,12 @@
       "suite": "toolkit randomized/metamorphic",
       "ok": true,
       "exit": 0,
-      "seconds": 2.8,
+      "seconds": 2.7,
       "tail": [
         "randomized/metamorphic case checks: 10674",
         "",
         "----------------------------------------------------------------------",
-        "Ran 28 tests in 2.693s",
+        "Ran 28 tests in 2.575s",
         "",
         "OK"
       ],
@@ -43,12 +43,12 @@
       "suite": "dxf/eml cross-check (ezdxf if installed)",
       "ok": true,
       "exit": 0,
-      "seconds": 10.2,
+      "seconds": 10.1,
       "tail": [
         "Drawing units ($INSUNITS) are not exported for DXF R12.",
         ".......",
         "----------------------------------------------------------------------",
-        "Ran 11 tests in 9.777s",
+        "Ran 11 tests in 9.764s",
         "",
         "OK"
       ],
@@ -62,7 +62,7 @@
       "tail": [
         "....",
         "----------------------------------------------------------------------",
-        "Ran 4 tests in 0.006s",
+        "Ran 4 tests in 0.004s",
         "",
         "OK"
       ],
@@ -72,12 +72,12 @@
       "suite": "harness guardrails",
       "ok": true,
       "exit": 0,
-      "seconds": 1.5,
+      "seconds": 1.4,
       "tail": [
-        "....Executing <Task pending name='Task-42' coro=<Guardrails.test_gate_repeats_spreadsheet_checks() running at /agent/repos/tmp-326666d8e64528a1/tests/test_guardrails.py:116> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/lib/python3.12/asyncio/base_events.py:449> cb=[_run_until_complete_cb() at /usr/lib/python3.12/asyncio/base_events.py:182] created at /usr/lib/python3.12/asyncio/runners.py:100> took 0.153 seconds",
+        "....Executing <Task pending name='Task-42' coro=<Guardrails.test_gate_repeats_spreadsheet_checks() running at /agent/repos/tmp-326666d8e64528a1/tests/test_guardrails.py:116> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/lib/python3.12/asyncio/base_events.py:449> cb=[_run_until_complete_cb() at /usr/lib/python3.12/asyncio/base_events.py:182] created at /usr/lib/python3.12/asyncio/runners.py:100> took 0.150 seconds",
         ".......",
         "----------------------------------------------------------------------",
-        "Ran 11 tests in 1.286s",
+        "Ran 11 tests in 1.277s",
         "",
         "OK"
       ],
@@ -91,7 +91,7 @@
       "tail": [
         "....",
         "----------------------------------------------------------------------",
-        "Ran 4 tests in 0.007s",
+        "Ran 4 tests in 0.006s",
         "",
         "OK"
       ],
@@ -101,12 +101,12 @@
       "suite": "csv/markdown/zip deliverable checks",
       "ok": true,
       "exit": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "tail": [
         "  now = datetime.datetime.utcnow().strftime(\"%Y-%m-%dT%H:%M:%SZ\")",
         ".......",
         "----------------------------------------------------------------------",
-        "Ran 7 tests in 0.004s",
+        "Ran 7 tests in 0.009s",
         "",
         "OK"
       ],
@@ -121,7 +121,7 @@
         "ResourceWarning: Enable tracemalloc to get the object allocation traceback",
         ".",
         "----------------------------------------------------------------------",
-        "Ran 18 tests in 53.921s",
+        "Ran 18 tests in 53.944s",
         "",
         "OK"
       ],
